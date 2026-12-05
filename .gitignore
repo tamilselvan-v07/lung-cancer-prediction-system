@@ -1,0 +1,30 @@
+
+# Python environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Datasets and extracted images
+datasets/
+
+# Model checkpoints
+models/*.pth
+!models/cnn_best.pth
+models/*.pt
+
+# Generated reports and visualizations
+reports/*.jpg
+reports/*.png
+
+# Spring Boot / Maven
+lung-cancer-system/target/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
