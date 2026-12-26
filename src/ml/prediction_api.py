@@ -2,7 +2,7 @@
 from pathlib import Path
 from io import BytesIO
 import sys
-
+import os
 import joblib
 import pandas as pd
 
@@ -383,6 +383,7 @@ def predict_ct():
         }), 500
 
 
+
 # ==========================================
 # 8. START FLASK SERVER
 # ==========================================
@@ -397,14 +398,8 @@ if __name__ == "__main__":
     print("CT model:", CT_MODEL_PATH)
     print("Device:", DEVICE)
 
-    print("Survey endpoint:")
-    print("http://127.0.0.1:5000/api/predict")
-
-    print("CT endpoint:")
-    print("http://127.0.0.1:5000/api/ct/predict")
-
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
         debug=False
     )
