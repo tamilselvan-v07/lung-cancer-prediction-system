@@ -7,10 +7,16 @@ import joblib
 import pandas as pd
 
 from flask import Flask, request, jsonify
-
-import torch
-from torchvision import transforms
 from PIL import Image
+
+try:
+    import torch
+    from torchvision import transforms
+    TORCH_AVAILABLE = True
+except ImportError:
+    torch = None
+    transforms = None
+    TORCH_AVAILABLE = False
 
 # ==========================================
 # 1. APPLICATION CONFIGURATION
@@ -32,13 +38,16 @@ DEEP_LEARNING_PATH = ROOT / "src" / "deep_learning"
 
 sys.path.insert(0, str(DEEP_LEARNING_PATH))
 
-from cnn_model import LungCancerCNN
+if TORCH_AVAILABLE:
+    from cnn_model import LungCancerCNN
+    DEVICE = torch.device(
+        "cuda" if torch.cuda.is_available() else "cpu"
+    )
+else:
+    LungCancerCNN = None
+    DEVICE = "unavailable (torch not installed)"
 
 CT_MODEL_PATH = ROOT / "models" / "cnn_best.pth"
-
-DEVICE = torch.device(
-    "cuda" if torch.cuda.is_available() else "cpu"
-)
 
 IMAGE_SIZE = 224
 
@@ -66,7 +75,7 @@ ct_transform = transforms.Compose([
         std=[0.229, 0.224, 0.225]
     )
 
-])
+]) if TORCH_AVAILABLE else None
 
 
 # ==========================================
@@ -76,6 +85,12 @@ ct_transform = transforms.Compose([
 def load_ct_model():
 
     global ct_model
+
+    if not TORCH_AVAILABLE:
+        raise RuntimeError(
+            "PyTorch (torch/torchvision) is not installed in this Python environment. "
+            "Survey predictions work, while CT image inference requires PyTorch."
+        )
 
     if ct_model is not None:
         return ct_model
@@ -274,6 +289,12 @@ def predict():
 
 @app.route("/api/ct/predict", methods=["POST"])
 def predict_ct():
+
+    if not TORCH_AVAILABLE:
+        return jsonify({
+            "status": "error",
+            "message": "CT image prediction is unavailable locally because PyTorch (torch/torchvision) is not installed in .venv. Survey predictions are available."
+        }), 503
 
     try:
 
